@@ -1,4 +1,3 @@
-```javascript
 import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -53,7 +52,7 @@ export default function MenuManagement({ menuItems }: any) {
                     <div className="px-8 py-6 flex items-center justify-between border-b border-surface-container overflow-x-auto">
                         <div className="flex gap-4 min-w-max">
                             {['All Items', 'Main Course', 'Appetizers', 'Wine List'].map(cat => (
-                                <button key={cat} onClick={() => setFilter(cat)} className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${filter === cat ? 'bg-secondary-container text-on-secondary-container' : 'hover:bg-surface-container text-on-surface-variant'}` }>
+                                <button key={cat} onClick={() => setFilter(cat)} className={"px-4 py-2 rounded-full text-xs font-bold transition-colors " + (filter === cat ? "bg-secondary-container text-on-secondary-container" : "hover:bg-surface-container text-on-surface-variant") }>
                                     {cat}
                                 </button>
                             ))}
@@ -80,7 +79,7 @@ export default function MenuManagement({ menuItems }: any) {
                                         <tr key={item.id} className="hover:bg-surface-container-low transition-colors group">
                                             <td className="px-8 py-5">
                                                 <div className="flex items-center gap-4">
-                                                    <div className={`w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 ${!item.availability ? 'grayscale opacity-60' : ''}`}>
+                                                    <div className={"w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 " + (!item.availability ? 'grayscale opacity-60' : '')}>
                                                         {item.image_path ? (
                                                             <img src={item.image_path} alt={item.name} className="w-full h-full object-cover" />
                                                         ) : (

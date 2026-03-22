@@ -1,4 +1,3 @@
-```javascript
 import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -8,11 +7,11 @@ export default function LiveOrders({ orders }) {
 
     const updateStatus = (orderId, newStatus) => {
         // Implementation for updating status, e.g. patch(route('orders.update', orderId), { status: newStatus })
-        console.log(`Update ${orderId} to ${newStatus}`);
+        console.log("Update " + orderId + " to " + newStatus);
     };
 
     return (
-        <AdminLayout>
+        <>
             <Head title="Live Orders - Culinary Concierge Admin" />
 
             <div className="flex justify-between items-end mb-8">
@@ -34,13 +33,13 @@ export default function LiveOrders({ orders }) {
                 {/* Dynamically Map Actual Orders if they exist, otherwise show placeholders for design */}
                 {orders && orders.length > 0 ? (
                     orders.map(order => (
-                        <div key={order.id} className={`bg-surface-container-lowest rounded-xl p-6 shadow-[0_32px_64px_-15px_rgba(47,46,46,0.06)] flex flex-col relative overflow-hidden group ${order.status === 'received' ? 'border-l-4 border-secondary-container' : ''}`}>
+                        <div key={order.id} className={"bg-surface-container-lowest rounded-xl p-6 shadow-[0_32px_64px_-15px_rgba(47,46,46,0.06)] flex flex-col relative overflow-hidden group " + (order.status === 'received' ? 'border-l-4 border-secondary-container' : '')}>
                             <div className="absolute top-0 right-0 p-4">
-                                <span className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
+                                <span className={"text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full " + (
                                     order.status === 'received' ? 'text-on-secondary-container bg-secondary-container' :
                                     order.status === 'preparing' ? 'text-primary bg-primary-container/20' :
                                     'text-tertiary bg-tertiary-container/30'
-                                }`}>
+                                )}>
                                     {order.status === 'received' ? 'New Order' : order.status === 'preparing' ? 'In Preparation' : 'Ready to Serve'}
                                 </span>
                             </div>
