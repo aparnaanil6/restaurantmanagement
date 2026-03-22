@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary-fixed: #ffd709;
+    --color-on-primary-fixed: #453900;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-container-low: #f3f0ef;
+    --color-surface-container: #eae7e7;
+    --color-surface-container-high: #e5e2e1;
+    --color-surface-container-highest: #dfdcdc;
+    --color-surface: #f9f6f5;
+    --color-on-surface: #2f2e2e;
+    --color-on-surface-variant: #5c5b5b;
+    --color-outline: #787676;
+    --color-outline-variant: #afacac;
+  }
+}
+
+body { font-family: 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
