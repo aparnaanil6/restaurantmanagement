@@ -5,7 +5,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 export default function Settings() {
     return (
         <>
-            <Head title="Settings | Culinary Concierge Admin" />
+            <Head title="Settings | Toddy & Co Admin" />
 
             {/* Content Canvas */}
             <div className="pb-12 max-w-5xl mx-auto space-y-12">
@@ -20,19 +20,19 @@ export default function Settings() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Restaurant Name</label>
-                                <input type="text" defaultValue="The Culinary Concierge" className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
+                                <input type="text" defaultValue="Toddy & Co" className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Contact Email</label>
-                                <input type="email" defaultValue="hello@culinaryconcierge.com" className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
+                                <input type="email" defaultValue="projecttoddy@gmail.com" className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Phone Number</label>
-                                <input type="tel" defaultValue="+1 (555) 123-4567" className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
+                                <input type="tel" defaultValue="0892553656" className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Website</label>
-                                <input type="url" defaultValue="www.culinaryconcierge.com" className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
+                                <input type="url" defaultValue="www.toddyandco.com.au" className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
                             </div>
                         </div>
                     </div>
@@ -185,7 +185,7 @@ export default function Settings() {
 
                 {/* Footer Tonal Hint */}
                 <footer className="mt-auto pt-8 border-t border-surface-container text-center">
-                    <p className="text-xs text-on-surface-variant font-medium opacity-60">© 2024 Culinary Concierge Ltd. All Rights Reserved.</p>
+                    <p className="text-xs text-on-surface-variant font-medium opacity-60">© 2024 Toddy & Co. All Rights Reserved.</p>
                 </footer>
             </div>
         </>

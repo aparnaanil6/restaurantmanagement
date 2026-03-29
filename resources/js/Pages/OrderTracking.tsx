@@ -1,20 +1,34 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useEffect } from 'react';
+import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
 
-export default function OrderTracking({ order }) {
+export default function OrderTracking({ order }: any) {
+    const { auth } = usePage().props as any;
+
     // Helper to determine status progress
     const statuses = ['received', 'preparing', 'ready', 'served'];
     const currentStatusIndex = statuses.indexOf(order.status);
     const progressWidth = `${(currentStatusIndex / (statuses.length - 1)) * 100}%`;
 
+    useEffect(() => {
+        if (order.status === 'served') {
+            router.visit(route('home'));
+            return;
+        }
+        
+        const interval = setInterval(() => {
+            router.reload({ only: ['order'] });
+        }, 5000);
+        return () => clearInterval(interval);
+    }, [order.status]);
+
     return (
         <>
-            <Head title={`Order #${order.id} | Culinary Concierge`} />
+            <Head title={`Order #${order.id} | Toddy & Co`} />
             <div className="bg-background font-body text-on-surface antialiased min-h-screen">
                 {/* Top Navigation Bar */}
                 <header className="fixed top-0 left-0 w-full flex justify-between items-center px-6 py-4 bg-[#f9f6f5]/85 dark:bg-[#2f2e2e]/85 backdrop-blur-xl z-50 shadow-sm dark:shadow-none">
                     <div className="flex items-center gap-4">
-                        <span className="text-xl font-black text-[#2f2e2e] dark:text-[#f9f6f5]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Culinary Concierge</span>
+                        <span className="text-xl font-black text-[#2f2e2e] dark:text-[#f9f6f5]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Toddy & Co</span>
                     </div>
                     <div className="flex items-center gap-4">
                         <Link href={route('menu.index')} className="material-symbols-outlined text-[#6c5a00] dark:text-[#ffd709] hover:opacity-80 transition-opacity active:scale-95 duration-200">restaurant_menu</Link>
@@ -62,18 +76,18 @@ export default function OrderTracking({ order }) {
                             </div>
                             <div className="text-right">
                                 <p className="text-xs font-label uppercase tracking-widest text-outline">Est. Time</p>
-                                <p className="font-headline font-black text-2xl text-primary">15 min</p>
+                                <p className="font-headline font-black text-2xl text-primary">{order.estimated_time || 15} min</p>
                             </div>
                         </div>
 
                         {/* Visual Status Tracker */}
                         <div className="relative px-2">
-                            {/* Progress Line Background */}
-                            <div className="absolute top-5 left-8 right-8 h-1 bg-surface-container rounded-full"></div>
-                            {/* Active Progress Line */}
-                            <div className="absolute top-5 left-8 h-1 bg-primary rounded-full transition-all duration-1000" style={{ width: progressWidth }}></div>
+                            {/* Progress Line Background & Active Line (Aligned to centers) */}
+                            <div className="absolute top-5 left-[28px] right-[28px] h-1 bg-surface-container rounded-full z-0 overflow-hidden">
+                                <div className="h-full bg-primary rounded-full transition-all duration-1000" style={{ width: progressWidth }}></div>
+                            </div>
                             
-                            <div className="relative flex justify-between">
+                            <div className="relative flex justify-between z-10 w-full">
                                 {/* Step 1: Received */}
                                 <div className={`flex flex-col items-center gap-3 ${currentStatusIndex >= 0 ? '' : 'opacity-30'}`}>
                                     <div className={`w-10 h-10 rounded-full ${currentStatusIndex >= 0 ? 'bg-primary' : 'bg-surface-container'} flex items-center justify-center z-10 transition-colors`}>
@@ -124,11 +138,13 @@ export default function OrderTracking({ order }) {
                                             <p className="font-headline font-bold text-on-surface">{item.menu_item?.name} x{item.quantity}</p>
                                         </div>
                                     </div>
-                                    <p className="font-headline font-bold text-primary">${(item.menu_item?.price || 0).toFixed(2)}</p>
+                                    <p className="font-headline font-bold text-primary">${Number(item.menu_item?.price || 0).toFixed(2)}</p>
                                 </div>
                             ))}
                         </div>
                     </section>
+
+
 
                     {/* Support Link */}
                     <div className="flex justify-center">

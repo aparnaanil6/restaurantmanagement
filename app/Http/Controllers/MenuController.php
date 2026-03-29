@@ -14,4 +14,57 @@ class MenuController extends Controller
             'categories' => $categories
         ]);
     }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'category_id' => 'nullable|exists:categories,id',
+            'availability' => 'boolean',
+            'estimated_time' => 'nullable|integer|min:1',
+            'image' => 'nullable|image|max:2048' // Validate image file
+        ]);
+
+        $validated['availability'] = $request->has('availability') ? $request->boolean('availability') : true;
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('menu_images', 'public');
+            $validated['image_path'] = '/storage/' . $path;
+        }
+
+        \App\Models\MenuItem::create($validated);
+
+        return redirect()->back()->with('success', 'Menu item created successfully.');
+    }
+
+    public function update(Request $request, \App\Models\MenuItem $item)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'category_id' => 'nullable|exists:categories,id',
+            'availability' => 'boolean',
+            'estimated_time' => 'nullable|integer|min:1',
+            'image' => 'nullable|image|max:2048'
+        ]);
+
+        $validated['availability'] = $request->has('availability') ? $request->boolean('availability') : true;
+
+        if ($request->hasFile('image')) {
+            // Delete old image if it exists and is stored locally (optional, but good practice)
+            if ($item->image_path && str_starts_with($item->image_path, '/storage/')) {
+                $oldPath = str_replace('/storage/', '', $item->image_path);
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($oldPath);
+            }
+            $path = $request->file('image')->store('menu_images', 'public');
+            $validated['image_path'] = '/storage/' . $path;
+        }
+
+        $item->update($validated);
+
+        return redirect()->back()->with('success', 'Menu item updated successfully.');
+    }
 }

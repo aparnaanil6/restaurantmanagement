@@ -9,7 +9,7 @@ export default function TableManagement({ tables }: any) {
 
     return (
         <>
-            <Head title="Table Management | Culinary Concierge Admin" />
+            <Head title="Table Management | Toddy & Co Admin" />
 
             {/* Content Area */}
             <div className="pb-12">

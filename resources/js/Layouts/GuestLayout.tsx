@@ -10,7 +10,7 @@ export default function GuestLayout({ children }) {
                         <span className="material-symbols-outlined text-5xl text-on-primary-fixed">restaurant</span>
                     </div>
                 </Link>
-                <h1 className="text-3xl font-extrabold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>The Grand Bistro</h1>
+                <h1 className="text-3xl font-extrabold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Toddy & Co</h1>
                 <p className="text-sm font-medium text-on-surface-variant uppercase tracking-widest mt-1">Staff Access</p>
             </div>
 

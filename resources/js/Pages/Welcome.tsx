@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 export default function Welcome() {
     return (
         <>
-            <Head title="Welcome | Toody & Co" />
+            <Head title="Welcome | Toddy & Co" />
             <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-surface text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container">
                 <div className="absolute inset-0 z-0">
                     <img 
@@ -17,9 +17,9 @@ export default function Welcome() {
                 <div className="relative z-10 w-full max-w-xl px-6 flex flex-col items-center text-center">
                     <div className="mb-12 animate-fade-in">
                         <div className="flex flex-col items-center gap-2">
-                            <span className="text-primary-fixed uppercase tracking-[0.3em] text-xs font-bold">Culinary Concierge</span>
+                            <span className="text-primary-fixed uppercase tracking-[0.3em] text-xs font-bold">Indian Inspired Dining</span>
                             <h2 className="text-4xl md:text-5xl font-black text-surface-container-lowest tracking-tighter" style={{fontFamily: "'Plus Jakarta Sans', sans-serif"}}>
-                                Toody & Co
+                                Toddy & Co
                             </h2>
                         </div>
                     </div>
@@ -43,7 +43,7 @@ export default function Welcome() {
                             </span>
                         </Link>
                         <p className="text-surface-container-lowest/60 text-sm font-medium">
-                            Explore our seasonal menu curated by Chef Toody
+                            Explore our modern Indian-inspired menu
                         </p>
                     </div>
                 </div>

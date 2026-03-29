@@ -18,7 +18,7 @@ export default function AdminLayout({ children }) {
             {/* SideNavBar */}
             <aside className="fixed left-0 top-0 h-full flex flex-col p-4 gap-2 w-64 border-r border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 z-50">
                 <div className="mb-8 px-4">
-                    <h1 className="text-lg font-extrabold text-stone-900 dark:text-stone-50 tracking-tighter" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>The Grand Bistro</h1>
+                    <h1 className="text-lg font-extrabold text-stone-900 dark:text-stone-50 tracking-tighter" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Toddy & Co</h1>
                     <p className="text-xs text-stone-500 font-medium uppercase tracking-widest">Staff Portal</p>
                 </div>
                 
@@ -70,7 +70,9 @@ export default function AdminLayout({ children }) {
                     <div className="flex items-center gap-3">
                         <div className="text-right">
                             <p className="text-sm font-bold text-stone-900">{user?.name || 'Admin Profile'}</p>
-                            <p className="text-[10px] text-stone-500 font-bold uppercase tracking-widest">{user?.role || 'Manager'}</p>
+                            <Link href={route('logout')} method="post" as="button" className="text-[10px] text-stone-500 font-bold uppercase tracking-widest hover:text-error transition-colors">
+                                Logout
+                            </Link>
                         </div>
                         <img 
                             src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw5fmqiulb-z80TVmzKKQAaMdbYY2QSjFjcNm6hCwx9qo2HG3n-kokyCqiI-n2IUtQ_8eVTXMOQp3FVX7mhIP89gVwlJiWjr4rEDsZcbf39IFlTyqREr2biHHzFhm__Op60sk7scUcgyqziHgsD5qYAlw1a45_TUkV2wm5nnO6cBnGBfWBf4xnQ0EBSx_Q_58eEGuu8GPe1Q7PI94Kmt_kfBqDmmg845CjlNt2ueIQZY6zh3DudZs_ku09mI_pnWEJfH4AliW0Vak" 

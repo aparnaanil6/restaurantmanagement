@@ -16,7 +16,7 @@ class AdminController extends Controller
         $totalRevenue = Order::whereDate('created_at', today())->sum('total');
         $activeOrders = Order::whereIn('status', ['received', 'preparing', 'ready'])->count();
 
-        return Inertia::render('AdminDashboard', [
+        return Inertia::render('Admin/AdminDashboard', [
             'metrics' => [
                 'totalOrders' => $totalOrders,
                 'totalRevenue' => $totalRevenue,
@@ -32,23 +32,55 @@ class AdminController extends Controller
                        ->latest()
                        ->get();
                        
-        return Inertia::render('LiveOrders', ['orders' => $orders]);
+        return Inertia::render('Admin/LiveOrders', ['orders' => $orders]);
+    }
+
+    public function updateStatus(Request $request, Order $order)
+    {
+        $request->validate([
+            'status' => 'required|in:received,preparing,ready,served',
+            'updated_at' => 'required|date'
+        ]);
+
+        if ($request->updated_at !== $order->updated_at->toISOString()) {
+            return back()->withErrors(['conflict' => 'Order status has been updated by another user. Please refresh.']);
+        }
+
+        $order->update(['status' => $request->status]);
+
+        return back();
     }
 
     public function menuManagement()
     {
-        $menuItems = MenuItem::with('category')->get();
-        return Inertia::render('MenuManagement', ['menuItems' => $menuItems]);
+        $totalCount = MenuItem::count();
+        $activeCount = MenuItem::where('availability', true)->count();
+        $draftCount = MenuItem::where('availability', false)->count();
+        $categoryCount = \App\Models\Category::count();
+
+        $menuItems = MenuItem::with('category')->latest()->paginate(10);
+        $categories = \App\Models\Category::all(); // Provide categories for the select dropdown in the Add Item modal
+
+        return Inertia::render('Admin/MenuManagement', [
+            'menuItems' => $menuItems,
+            'categories' => $categories,
+            'stats' => [
+                'totalCount' => $totalCount,
+                'activeCount' => $activeCount,
+                'draftCount' => $draftCount,
+                'categoryCount' => $categoryCount
+            ]
+        ]);
     }
 
     public function tableManagement()
     {
         $tables = Table::all();
-        return Inertia::render('TableManagement', ['tables' => $tables]);
+        return Inertia::render('Admin/TableManagement', ['tables' => $tables]);
     }
 
     public function settings()
     {
-        return Inertia::render('Settings');
+        return Inertia::render('Admin/Settings');
     }
 }
