@@ -28,7 +28,7 @@ export default function CartCheckout() {
     }, []);
 
     const { data, setData, post, processing, errors } = useForm({
-        table_number: 'T01',
+        table_number: '',
         items: [] as any[],
         special_notes: '',
         total: 0,
@@ -36,6 +36,11 @@ export default function CartCheckout() {
         phone: '',
         payment_method: 'counter'
     });
+
+    useEffect(() => {
+        const saved = typeof window !== 'undefined' ? localStorage.getItem('table_number') : null;
+        setData('table_number', saved || 'T01');
+    }, []);
 
     const updateQuantity = (id: number, change: number) => {
         const updated = cartItems.map(item => {
@@ -84,7 +89,7 @@ export default function CartCheckout() {
                     <div className="flex items-center gap-8">
                         <Link href={route('menu.index')} className="text-xl font-black text-[#2f2e2e] dark:text-[#f9f6f5] font-['Plus_Jakarta_Sans'] tracking-tight">Toddy & Co</Link>
                     </div>
-                    <Link href={route('menu.index')} className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors text-sm font-semibold">
+                    <Link href={route('menu.index', { table: data.table_number || 'T01' })} className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors text-sm font-semibold">
                         <span className="material-symbols-outlined text-base">arrow_back</span>
                         Back to Menu
                     </Link>
@@ -140,6 +145,24 @@ export default function CartCheckout() {
                                                 </div>
                                             </div>
                                         ))}
+                                    </div>
+                                </section>
+
+                                {/* Table Info */}
+                                <section className="space-y-6">
+                                    <h2 className="font-headline text-2xl font-extrabold tracking-tight text-on-surface">Table Info</h2>
+                                    <div>
+                                        <label className="block text-sm font-bold text-on-surface mb-2">Table Number</label>
+                                        <input
+                                            value={data.table_number}
+                                            onChange={e => {
+                                                setData('table_number', e.target.value.toUpperCase());
+                                                if (typeof window !== 'undefined') localStorage.setItem('table_number', e.target.value.toUpperCase());
+                                            }}
+                                            className="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-primary/20 text-sm font-body text-on-surface"
+                                            required
+                                        />
+                                        {errors.table_number && <p className="text-xs text-error mt-1">{errors.table_number}</p>}
                                     </div>
                                 </section>
 

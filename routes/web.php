@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use Illuminate\Http\Request;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -9,12 +10,19 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminController;
 
-Route::get('/', function () {
+Route::get('/', function (Request $request) {
+    $tableNumber = $request->query('table', null);
+    $tableNumber = $tableNumber ? strtoupper($tableNumber) : null;
+    $table = $tableNumber ? \App\Models\Table::where('table_number', $tableNumber)->first() : null;
+    $tableStatus = $table ? $table->status : 'available';
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'table_number' => $tableNumber,
+        'table_status' => $tableStatus,
     ]);
 })->name('home');
 
@@ -32,7 +40,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dashboard/menu', [MenuController::class, 'store'])->name('admin.menu.store');
     Route::post('/dashboard/menu/{item}', [MenuController::class, 'update'])->name('admin.menu.update');
     Route::get('/dashboard/tables', [AdminController::class, 'tableManagement'])->name('admin.tables');
+    Route::post('/dashboard/tables', [AdminController::class, 'createTable'])->name('admin.tables.store');
+    Route::patch('/dashboard/tables/{table}/status', [AdminController::class, 'updateTableStatus'])->name('admin.tables.status');
     Route::get('/dashboard/settings', [AdminController::class, 'settings'])->name('admin.settings');
+    Route::get('/dashboard/help', [AdminController::class, 'help'])->name('admin.help');
 });
 
 Route::middleware('auth')->group(function () {

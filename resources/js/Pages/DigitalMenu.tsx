@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Head, Link } from '@inertiajs/react';
+﻿import React, { useState, useEffect } from 'react';
+import { Head, Link, route } from '@inertiajs/react';
 
 // localStorage cart helpers
 const CART_KEY = 'toddy_cart';
@@ -21,15 +21,11 @@ function saveCart(cart: any[]) {
 export default function DigitalMenu({ categories }) {
     const [selectedCategory, setSelectedCategory] = useState(categories[0]?.id || null);
     const [quantities, setQuantities] = useState<Record<number, number>>({});
-    const [cartCount, setCartCount] = useState(0);
+    const [cartCount, setCartCount] = useState(0);\n    const [tableNumber, setTableNumber] = useState('T01');
     const [addedItemId, setAddedItemId] = useState<number | null>(null);
 
-    useEffect(() => {
-        setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));
-        const onCartUpdate = () => setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));
-        window.addEventListener('cart-updated', onCartUpdate);
-        return () => window.removeEventListener('cart-updated', onCartUpdate);
-    }, []);
+    useEffect(() => {\n        setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));\n        const onCartUpdate = () => setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));\n        window.addEventListener('cart-updated', onCartUpdate);\n\n        // Track table from query or localStorage so orders are bound to a table from scan
+        const params = new URLSearchParams(window.location.search);\n        const paramTable = params.get('table');\n        const storedTable = localStorage.getItem('table_number');\n\n        if (paramTable) {\n            const normalized = paramTable.toUpperCase();\n            setTableNumber(normalized);\n            localStorage.setItem('table_number', normalized);\n        } else if (storedTable) {\n            setTableNumber(storedTable);\n        } else {\n            setTableNumber('T01');\n            localStorage.setItem('table_number', 'T01');\n        }\n\n        return () => window.removeEventListener('cart-updated', onCartUpdate);\n    }, []);
 
     const getQuantity = (itemId: number) => quantities[itemId] || 1;
 
@@ -77,7 +73,11 @@ export default function DigitalMenu({ categories }) {
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
-                        <Link href={route('cart.index')} className="relative p-2 hover:opacity-80 transition-opacity active:scale-95 duration-200">
+                        <div className="hidden sm:flex items-center gap-2 text-sm text-on-surface-variant bg-surface-container-low rounded-full px-3 py-1">
+                            <span className="material-symbols-outlined text-base">table_restaurant</span>
+                            Table: {tableNumber}
+                        </div>
+                        <Link href={route('cart.index', { table: tableNumber })} as="a" className="relative p-2 hover:opacity-80 transition-opacity active:scale-95 duration-200">
                             <span className="material-symbols-outlined text-[#6c5a00] dark:text-[#ffd709]">shopping_cart</span>
                             {cartCount > 0 && (
                                 <span className="absolute top-1 right-1 w-4 h-4 bg-primary text-on-primary text-[10px] flex items-center justify-center rounded-full font-bold">{cartCount}</span>
@@ -207,3 +207,4 @@ export default function DigitalMenu({ categories }) {
         </>
     );
 }
+

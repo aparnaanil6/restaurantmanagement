@@ -8,10 +8,16 @@ class MenuController extends Controller
 {
     public function index()
     {
+        $tableNumber = strtoupper(request()->query('table', request()->cookie('table_number', 'T01')));
+        $table = \App\Models\Table::where('table_number', $tableNumber)->first();
+        $tableStatus = $table ? $table->status : 'available';
+
         $categories = \App\Models\Category::with('menuItems')->get();
 
         return \Inertia\Inertia::render('DigitalMenu', [
-            'categories' => $categories
+            'categories' => $categories,
+            'table_number' => $tableNumber,
+            'table_status' => $tableStatus,
         ]);
     }
 

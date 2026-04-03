@@ -17,6 +17,8 @@
                 font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
             }
         </style>
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" href="/favicon.png">
 
         <!-- Scripts -->
         @routes

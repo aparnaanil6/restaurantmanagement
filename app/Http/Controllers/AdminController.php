@@ -58,12 +58,32 @@ class AdminController extends Controller
         $draftCount = MenuItem::where('availability', false)->count();
         $categoryCount = \App\Models\Category::count();
 
-        $menuItems = MenuItem::with('category')->latest()->paginate(10);
+        $query = MenuItem::with('category')->latest();
+        
+        if (request()->has('category')) {
+            $query->whereHas('category', function($q) {
+                $q->where('name', request('category'));
+            });
+        }
+
+        $menuItems = $query->paginate(10)->withQueryString();
         $categories = \App\Models\Category::all(); // Provide categories for the select dropdown in the Add Item modal
+
+        $recentChanges = MenuItem::with('category')->latest('updated_at')->take(5)->get()->map(function($item) {
+            $type = $item->created_at == $item->updated_at ? 'New Entry' : ($item->availability ? 'Updated' : 'Draft / Unavailable');
+            $color = $item->created_at == $item->updated_at ? 'bg-primary' : ($item->availability ? 'bg-tertiary' : 'bg-error');
+            return [
+                'type' => $type,
+                'message' => "{$item->name} was " . strtolower($type),
+                'time' => $item->updated_at->diffForHumans(),
+                'color' => $color
+            ];
+        });
 
         return Inertia::render('Admin/MenuManagement', [
             'menuItems' => $menuItems,
             'categories' => $categories,
+            'recentChanges' => $recentChanges,
             'stats' => [
                 'totalCount' => $totalCount,
                 'activeCount' => $activeCount,
@@ -75,12 +95,57 @@ class AdminController extends Controller
 
     public function tableManagement()
     {
-        $tables = Table::all();
-        return Inertia::render('Admin/TableManagement', ['tables' => $tables]);
+        $tables = Table::orderBy('table_number')->get();
+
+        $stats = [
+            'total_capacity' => $tables->sum('capacity'),
+            'available' => $tables->where('status', 'available')->count(),
+            'occupied' => $tables->where('status', 'occupied')->count(),
+            'cleaning' => $tables->where('status', 'cleaning')->count(),
+            'total_tables' => $tables->count(),
+        ];
+
+        return Inertia::render('Admin/TableManagement', [
+            'tables' => $tables,
+            'stats' => $stats,
+        ]);
+    }
+
+    public function createTable(Request $request)
+    {
+        $validated = $request->validate([
+            'table_number' => 'required|string|max:10|unique:tables,table_number',
+            'capacity' => 'required|integer|min:1|max:20',
+            'status' => 'nullable|in:available,occupied,cleaning',
+        ]);
+
+        Table::create([
+            'table_number' => strtoupper($validated['table_number']),
+            'capacity' => $validated['capacity'],
+            'status' => $validated['status'] ?? 'available',
+        ]);
+
+        return redirect()->route('admin.tables')->with('success', 'Table added successfully.');
+    }
+
+    public function updateTableStatus(Request $request, Table $table)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:available,occupied,cleaning',
+        ]);
+
+        $table->update(['status' => $validated['status']]);
+
+        return back();
     }
 
     public function settings()
     {
         return Inertia::render('Admin/Settings');
+    }
+
+    public function help()
+    {
+        return Inertia::render('Admin/Help');
     }
 }

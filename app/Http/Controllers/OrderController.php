@@ -38,7 +38,9 @@ class OrderController extends Controller
 
         DB::beginTransaction();
         try {
-            $table = Table::firstOrCreate(['table_number' => $validated['table_number']]);
+            $table = Table::firstOrCreate(['table_number' => $validated['table_number']], ['capacity' => 4, 'status' => 'occupied']);
+            $table->status = 'occupied';
+            $table->save();
 
             $items = MenuItem::whereIn('id', collect($validated['items'])->pluck('id'))->get();
             $estimatedTime = $items->max('estimated_time') ?? 15;
