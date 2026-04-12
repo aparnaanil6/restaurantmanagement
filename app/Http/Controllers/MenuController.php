@@ -6,11 +6,16 @@ use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
-    public function index()
+    public function index($tableNumber)
     {
-        $tableNumber = strtoupper(request()->query('table', request()->cookie('table_number', 'T01')));
+        $tableNumber = strtoupper($tableNumber);
         $table = \App\Models\Table::where('table_number', $tableNumber)->first();
-        $tableStatus = $table ? $table->status : 'available';
+
+        if (!$table) {
+            return redirect('/?invalid_table=' . urlencode($tableNumber));
+        }
+
+        $tableStatus = $table->status;
 
         $categories = \App\Models\Category::with('menuItems')->get();
 

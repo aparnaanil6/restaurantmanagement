@@ -12,26 +12,79 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
-        $totalOrders = Order::whereDate('created_at', today())->count();
-        $totalRevenue = Order::whereDate('created_at', today())->sum('total');
-        $activeOrders = Order::whereIn('status', ['received', 'preparing', 'ready'])->count();
+        $today = today();
+
+        // Core metrics
+        $total_orders  = Order::whereDate('created_at', $today)->count();
+        $revenue       = (float) Order::whereDate('created_at', $today)->sum('total');
+        $active_orders = Order::whereIn('status', ['received', 'preparing', 'ready'])->count();
+
+        // Hourly chart — 12 x 2-hour slots over 24h, returned as 0-100 percentages
+        $tz = config('app.timezone', 'UTC');
+        $hourlyRaw = \DB::table('orders')
+            ->selectRaw("HOUR(CONVERT_TZ(created_at, 'UTC', ?)) as hr, COUNT(*) as cnt", [$tz])
+            ->where('created_at', '>=', \Carbon\Carbon::now()->subHours(24))
+            ->groupBy('hr')
+            ->pluck('cnt', 'hr')
+            ->toArray();
+
+        $slots = [];
+        $labels = [];
+        for ($i = 0; $i < 12; $i++) {
+            $h = $i * 2;
+            $slots[]  = ($hourlyRaw[$h] ?? 0) + ($hourlyRaw[($h + 1) % 24] ?? 0);
+            $labels[] = str_pad($h, 2, '0', STR_PAD_LEFT) . ':00';
+        }
+        $max = max(array_merge($slots, [1]));
+        $chart_data   = array_map(fn($v) => (int) round($v / $max * 100), $slots);
+        $chart_labels = $labels;
+
+        // Trending dishes — top 5 by total quantity sold
+        $trending_dishes = \DB::table('order_items')
+            ->join('menu_items', 'order_items.menu_item_id', '=', 'menu_items.id')
+            ->leftJoin('categories', 'menu_items.category_id', '=', 'categories.id')
+            ->selectRaw('menu_items.name, categories.name as category, SUM(order_items.quantity) as total_sold, menu_items.price')
+            ->groupBy('order_items.menu_item_id', 'menu_items.name', 'categories.name', 'menu_items.price')
+            ->orderByDesc('total_sold')
+            ->limit(5)
+            ->get();
+
+        // Live kitchen — latest 5 orders in active statuses
+        $live_orders = Order::with(['table', 'orderItems.menuItem'])
+            ->whereIn('status', ['received', 'preparing'])
+            ->latest()
+            ->limit(5)
+            ->get()
+            ->map(fn($o) => [
+                'id'          => $o->id,
+                'ref'         => '#' . str_pad($o->id, 4, '0', STR_PAD_LEFT),
+                'table'       => $o->table ? 'Table ' . $o->table->table_number : 'Guest',
+                'status'      => $o->status,
+                'items'       => $o->orderItems->map(fn($oi) => $oi->menuItem->name ?? 'Item')->take(3)->values(),
+                'items_count' => $o->orderItems->sum('quantity'),
+                'elapsed'     => \Carbon\Carbon::parse($o->created_at)->diffForHumans(),
+            ]);
 
         return Inertia::render('Admin/AdminDashboard', [
             'metrics' => [
-                'totalOrders' => $totalOrders,
-                'totalRevenue' => $totalRevenue,
-                'activeOrders' => $activeOrders
-            ]
+                'total_orders'  => $total_orders,
+                'revenue'       => $revenue,
+                'active_orders' => $active_orders,
+            ],
+            'chart_data'      => $chart_data,
+            'chart_labels'    => $chart_labels,
+            'trending_dishes' => $trending_dishes,
+            'live_orders'     => $live_orders,
         ]);
     }
 
     public function liveOrders()
     {
         $orders = Order::with(['table', 'orderItems.menuItem'])
-                       ->whereIn('status', ['received', 'preparing', 'ready'])
-                       ->latest()
-                       ->get();
-                       
+            ->whereIn('status', ['received', 'preparing', 'ready'])
+            ->latest()
+            ->get();
+
         return Inertia::render('Admin/LiveOrders', ['orders' => $orders]);
     }
 
@@ -59,9 +112,9 @@ class AdminController extends Controller
         $categoryCount = \App\Models\Category::count();
 
         $query = MenuItem::with('category')->latest();
-        
+
         if (request()->has('category')) {
-            $query->whereHas('category', function($q) {
+            $query->whereHas('category', function ($q) {
                 $q->where('name', request('category'));
             });
         }
@@ -69,7 +122,7 @@ class AdminController extends Controller
         $menuItems = $query->paginate(10)->withQueryString();
         $categories = \App\Models\Category::all(); // Provide categories for the select dropdown in the Add Item modal
 
-        $recentChanges = MenuItem::with('category')->latest('updated_at')->take(5)->get()->map(function($item) {
+        $recentChanges = MenuItem::with('category')->latest('updated_at')->take(5)->get()->map(function ($item) {
             $type = $item->created_at == $item->updated_at ? 'New Entry' : ($item->availability ? 'Updated' : 'Draft / Unavailable');
             $color = $item->created_at == $item->updated_at ? 'bg-primary' : ($item->availability ? 'bg-tertiary' : 'bg-error');
             return [
@@ -142,6 +195,31 @@ class AdminController extends Controller
     public function settings()
     {
         return Inertia::render('Admin/Settings');
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'restaurant_name' => 'required|string|max:255',
+            'contact_email' => 'required|email|max:255',
+            'phone_number' => 'nullable|string|max:20',
+            'website' => 'nullable|url|max:255',
+            'address' => 'required|string|max:500',
+            'base_currency' => 'required|string',
+            'tax_percentage' => 'required|numeric|min:0|max:100',
+            'service_fee_percentage' => 'required|numeric|min:0|max:100',
+            'timezone' => 'required|string',
+            'operating_hours' => 'required|array',
+        ]);
+
+        foreach ($validated as $key => $value) {
+            \App\Models\Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $value]
+            );
+        }
+
+        return back()->with('success', 'Settings updated successfully.');
     }
 
     public function help()

@@ -3,6 +3,7 @@ import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
 
 export default function OrderTracking({ order }: any) {
     const { auth } = usePage().props as any;
+    const tableNumber = typeof window !== 'undefined' ? localStorage.getItem('table_number') || 'T01' : 'T01';
 
     // Helper to determine status progress
     const statuses = ['received', 'preparing', 'ready', 'served'];
@@ -31,7 +32,7 @@ export default function OrderTracking({ order }: any) {
                         <span className="text-xl font-black text-[#2f2e2e] dark:text-[#f9f6f5]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Toddy & Co</span>
                     </div>
                     <div className="flex items-center gap-4">
-                        <Link href={route('menu.index')} className="material-symbols-outlined text-[#6c5a00] dark:text-[#ffd709] hover:opacity-80 transition-opacity active:scale-95 duration-200">restaurant_menu</Link>
+                        <Link href={route('menu.index', tableNumber)} className="material-symbols-outlined text-[#6c5a00] dark:text-[#ffd709] hover:opacity-80 transition-opacity active:scale-95 duration-200">restaurant_menu</Link>
                     </div>
                 </header>
 

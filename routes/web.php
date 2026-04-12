@@ -9,11 +9,22 @@ use Inertia\Inertia;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\StripeController;
 
 Route::get('/', function (Request $request) {
     $tableNumber = $request->query('table', null);
     $tableNumber = $tableNumber ? strtoupper($tableNumber) : null;
     $table = $tableNumber ? \App\Models\Table::where('table_number', $tableNumber)->first() : null;
+
+    $invalidTable = $request->query('invalid_table', null);
+
+    // If table param provided but table doesn't exist, treat as invalid
+    if ($tableNumber && !$table) {
+        $invalidTable = $tableNumber;
+        $tableNumber = null;
+        $table = null;
+    }
+
     $tableStatus = $table ? $table->status : 'available';
 
     return Inertia::render('Welcome', [
@@ -23,14 +34,18 @@ Route::get('/', function (Request $request) {
         'phpVersion' => PHP_VERSION,
         'table_number' => $tableNumber,
         'table_status' => $tableStatus,
+        'invalid_table' => $invalidTable,
     ]);
 })->name('home');
 
-Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+Route::get('/menu/{table}', [MenuController::class, 'index'])->name('menu.index');
 Route::get('/cart', [OrderController::class, 'cart'])->name('cart.index');
 Route::post('/order', [OrderController::class, 'store'])->name('order.store');
 Route::get('/order/{order}', [OrderController::class, 'show'])->name('order.show');
 Route::post('/order/{order}/register', [OrderController::class, 'registerAndClaim'])->name('order.register');
+
+// Stripe Payment Routes
+Route::post('/api/create-payment-intent', [StripeController::class, 'createPaymentIntent']);
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
@@ -43,6 +58,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dashboard/tables', [AdminController::class, 'createTable'])->name('admin.tables.store');
     Route::patch('/dashboard/tables/{table}/status', [AdminController::class, 'updateTableStatus'])->name('admin.tables.status');
     Route::get('/dashboard/settings', [AdminController::class, 'settings'])->name('admin.settings');
+    Route::post('/dashboard/settings', [AdminController::class, 'updateSettings'])->name('admin.settings.update');
     Route::get('/dashboard/help', [AdminController::class, 'help'])->name('admin.help');
 });
 

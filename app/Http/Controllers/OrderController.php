@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-
+use Illuminate\Validation\ValidationException;
+use Stripe\Stripe;
+use Stripe\PaymentIntent;
 class OrderController extends Controller
 {
     public function cart()
@@ -30,10 +32,10 @@ class OrderController extends Controller
             'items.*.id' => 'required|exists:menu_items,id',
             'items.*.quantity' => 'required|integer|min:1',
             'special_notes' => 'nullable|string|max:500',
-            'total' => 'required|numeric',
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:20',
             'payment_method' => 'required|in:counter,card',
+            'stripe_payment_id' => 'required_if:payment_method,card|string|nullable'
         ]);
 
         DB::beginTransaction();
@@ -45,14 +47,42 @@ class OrderController extends Controller
             $items = MenuItem::whereIn('id', collect($validated['items'])->pluck('id'))->get();
             $estimatedTime = $items->max('estimated_time') ?? 15;
 
+            $subtotal = 0;
+            foreach ($validated['items'] as $itemData) {
+                $item = $items->firstWhere('id', $itemData['id']);
+                if ($item) {
+                    $subtotal += $item->price * $itemData['quantity'];
+                }
+            }
+            $serviceFeeMultiplier = \App\Models\Setting::getVal('service_fee_percentage', 10) / 100;
+            $taxMultiplier = \App\Models\Setting::getVal('tax_percentage', 5) / 100;
+            
+            $serviceFee = $subtotal * $serviceFeeMultiplier;
+            $tax = $subtotal * $taxMultiplier;
+            $totalAmount = $subtotal + $serviceFee + $tax;
+
+            if ($validated['payment_method'] === 'card') {
+                Stripe::setApiKey(config('services.stripe.secret'));
+                $paymentIntent = PaymentIntent::retrieve($validated['stripe_payment_id']);
+
+                if ($paymentIntent->status !== 'succeeded') {
+                    throw ValidationException::withMessages(['payment' => 'Payment was not successful.']);
+                }
+
+                if ($paymentIntent->amount !== (int) round($totalAmount * 100)) {
+                   throw ValidationException::withMessages(['payment' => 'Payment amount mismatch.']);
+                }
+            }
+
             $order = Order::create([
                 'table_id' => $table->id,
                 'user_id' => Auth::id(),
                 'email' => $validated['email'],
                 'phone' => $validated['phone'] ?? null,
                 'payment_method' => $validated['payment_method'],
+                'stripe_payment_id' => $validated['stripe_payment_id'] ?? null,
                 'status' => 'received',
-                'total' => $validated['total'],
+                'total' => $totalAmount,
                 'special_notes' => $validated['special_notes'] ?? null,
                 'estimated_time' => $estimatedTime
             ]);

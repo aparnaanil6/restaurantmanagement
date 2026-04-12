@@ -29,11 +29,34 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $settingsRaw = \App\Models\Setting::all();
+        $settings = $settingsRaw->pluck('value', 'key')->toArray();
+
+        // Default mappings in case the DB is fresh
+        $defaultSettings = [
+            'restaurant_name' => 'Toddy & Co',
+            'contact_email' => 'projecttoddy@gmail.com',
+            'phone_number' => '089 255 3656',
+            'website' => 'https://www.toddyandco.com.au',
+            'address' => 'Unit 1/15 Great Eastern Hwy, Bellevue WA 6056',
+            'base_currency' => 'AUD',
+            'tax_percentage' => '5',
+            'service_fee_percentage' => '10',
+            'timezone' => 'Australia/Perth',
+            'operating_hours' => [
+                ['days' => 'Mon - Fri', 'hours' => '4:30 PM – 9:00 PM', 'status' => 'open'],
+                ['days' => 'Saturday', 'hours' => '4:30 PM – 9:30 PM', 'status' => 'open'],
+                ['days' => 'Sunday', 'hours' => '12:00 PM – 2:30 PM & 4:30 PM – 9:00 PM', 'status' => 'open'],
+                ['days' => 'Tuesday', 'hours' => 'Closed', 'status' => 'closed'],
+            ],
+        ];
+
         return [
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user(),
             ],
+            'global_settings' => array_merge($defaultSettings, $settings),
         ];
     }
 }

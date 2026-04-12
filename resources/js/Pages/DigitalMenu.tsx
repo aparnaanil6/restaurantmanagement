@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { Head, Link, route } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 // localStorage cart helpers
 const CART_KEY = 'toddy_cart';
@@ -21,11 +21,33 @@ function saveCart(cart: any[]) {
 export default function DigitalMenu({ categories }) {
     const [selectedCategory, setSelectedCategory] = useState(categories[0]?.id || null);
     const [quantities, setQuantities] = useState<Record<number, number>>({});
-    const [cartCount, setCartCount] = useState(0);\n    const [tableNumber, setTableNumber] = useState('T01');
+    const [cartCount, setCartCount] = useState(0);
+    const [tableNumber, setTableNumber] = useState('T01');
     const [addedItemId, setAddedItemId] = useState<number | null>(null);
 
-    useEffect(() => {\n        setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));\n        const onCartUpdate = () => setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));\n        window.addEventListener('cart-updated', onCartUpdate);\n\n        // Track table from query or localStorage so orders are bound to a table from scan
-        const params = new URLSearchParams(window.location.search);\n        const paramTable = params.get('table');\n        const storedTable = localStorage.getItem('table_number');\n\n        if (paramTable) {\n            const normalized = paramTable.toUpperCase();\n            setTableNumber(normalized);\n            localStorage.setItem('table_number', normalized);\n        } else if (storedTable) {\n            setTableNumber(storedTable);\n        } else {\n            setTableNumber('T01');\n            localStorage.setItem('table_number', 'T01');\n        }\n\n        return () => window.removeEventListener('cart-updated', onCartUpdate);\n    }, []);
+    useEffect(() => {
+        setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));
+        const onCartUpdate = () => setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));
+        window.addEventListener('cart-updated', onCartUpdate);
+
+        // Track table from query or localStorage so orders are bound to a table from scan
+        const params = new URLSearchParams(window.location.search);
+        const paramTable = params.get('table');
+        const storedTable = localStorage.getItem('table_number');
+
+        if (paramTable) {
+            const normalized = paramTable.toUpperCase();
+            setTableNumber(normalized);
+            localStorage.setItem('table_number', normalized);
+        } else if (storedTable) {
+            setTableNumber(storedTable);
+        } else {
+            setTableNumber('T01');
+            localStorage.setItem('table_number', 'T01');
+        }
+
+        return () => window.removeEventListener('cart-updated', onCartUpdate);
+    }, []);
 
     const getQuantity = (itemId: number) => quantities[itemId] || 1;
 
@@ -77,7 +99,7 @@ export default function DigitalMenu({ categories }) {
                             <span className="material-symbols-outlined text-base">table_restaurant</span>
                             Table: {tableNumber}
                         </div>
-                        <Link href={route('cart.index', { table: tableNumber })} as="a" className="relative p-2 hover:opacity-80 transition-opacity active:scale-95 duration-200">
+                        <Link href={window.route('cart.index', { table: tableNumber })} as="a" className="relative p-2 hover:opacity-80 transition-opacity active:scale-95 duration-200">
                             <span className="material-symbols-outlined text-[#6c5a00] dark:text-[#ffd709]">shopping_cart</span>
                             {cartCount > 0 && (
                                 <span className="absolute top-1 right-1 w-4 h-4 bg-primary text-on-primary text-[10px] flex items-center justify-center rounded-full font-bold">{cartCount}</span>
@@ -184,7 +206,7 @@ export default function DigitalMenu({ categories }) {
                                     </p>
                                 </div>
                             </div>
-                            <Link href={route('cart.index')} className="bg-primary-fixed text-on-primary-fixed px-10 py-4 rounded-2xl font-headline font-black text-sm active:scale-95 transition-transform flex items-center gap-2">
+                            <Link href={window.route('cart.index')} className="bg-primary-fixed text-on-primary-fixed px-10 py-4 rounded-2xl font-headline font-black text-sm active:scale-95 transition-transform flex items-center gap-2">
                                 View Cart
                                 <span className="material-symbols-outlined text-lg">arrow_forward</span>
                             </Link>
@@ -194,7 +216,7 @@ export default function DigitalMenu({ categories }) {
 
                 {/* Bottom Navigation Shell (Mobile Only) */}
                 <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-[#ffffff]/85 dark:bg-[#1e1e1e]/85 backdrop-blur-xl shadow-[0_-4px_32px_rgba(47,46,46,0.06)] rounded-t-3xl">
-                    <Link href={route('menu.index')} className="flex flex-col items-center justify-center bg-[#ffd709]/20 text-[#6c5a00] dark:text-[#ffd709] rounded-2xl px-5 py-2">
+                    <Link href={window.route('menu.index', tableNumber)} className="flex flex-col items-center justify-center bg-[#ffd709]/20 text-[#6c5a00] dark:text-[#ffd709] rounded-2xl px-5 py-2">
                         <span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>restaurant_menu</span>
                         <span className="font-['Inter'] text-[10px] font-semibold uppercase tracking-wider mt-1">Menu</span>
                     </Link>
