@@ -25,7 +25,7 @@ We have received your order and are preparing it now. Your estimated completion 
 @endif
 
 You can track your order live:
-<x-mail::button :url="route('order.tracking', $order->id)">
+<x-mail::button :url="route('order.show', $order->id)">
 Track Order
 </x-mail::button>
 
