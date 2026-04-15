@@ -9,6 +9,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AssistanceController;
 use App\Http\Controllers\StripeController;
 
 Route::get('/', function (Request $request) {
@@ -39,9 +40,13 @@ Route::get('/', function (Request $request) {
 })->name('home');
 
 Route::get('/menu/{table}', [MenuController::class, 'index'])->name('menu.index');
+Route::post('/table/{table}/assistance', [AssistanceController::class, 'requestAssistance'])->name('table.assistance.request');
+Route::get('/table/{table}/assistance/status', [AssistanceController::class, 'assistanceStatus'])->name('table.assistance.status');
+Route::patch('/table/{table}/assistance/reset', [AssistanceController::class, 'resetAssistance'])->name('table.assistance.reset');
 Route::get('/cart', [OrderController::class, 'cart'])->name('cart.index');
 Route::post('/order', [OrderController::class, 'store'])->name('order.store');
 Route::get('/order/{order}', [OrderController::class, 'show'])->name('order.show');
+Route::get('/order/{order}/status', [OrderController::class, 'status'])->name('order.status');
 Route::post('/order/{order}/register', [OrderController::class, 'registerAndClaim'])->name('order.register');
 
 // Stripe Payment Routes
@@ -57,6 +62,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard/tables', [AdminController::class, 'tableManagement'])->name('admin.tables');
     Route::post('/dashboard/tables', [AdminController::class, 'createTable'])->name('admin.tables.store');
     Route::patch('/dashboard/tables/{table}/status', [AdminController::class, 'updateTableStatus'])->name('admin.tables.status');
+    Route::patch('/dashboard/tables/{table}/assistance', [AssistanceController::class, 'acknowledgeAssistance'])->name('admin.tables.assistance');
+    Route::get('/dashboard/assistance-requests', [AssistanceController::class, 'listRequests'])->name('admin.assistance.requests');
+    Route::get('/dashboard/notifications', [AdminController::class, 'getNotifications'])->name('admin.notifications');
     Route::get('/dashboard/settings', [AdminController::class, 'settings'])->name('admin.settings');
     Route::post('/dashboard/settings', [AdminController::class, 'updateSettings'])->name('admin.settings.update');
     Route::get('/dashboard/help', [AdminController::class, 'help'])->name('admin.help');

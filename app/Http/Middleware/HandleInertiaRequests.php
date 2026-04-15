@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Table;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -51,12 +52,28 @@ class HandleInertiaRequests extends Middleware
             ],
         ];
 
+        $assistanceRequests = [];
+
+        if ($request->user()) {
+            $assistanceRequests = Table::where('assistance_status', 'requested')
+                ->orderByDesc('assistance_requested_at')
+                ->get()
+                ->map(function ($table) {
+                    return [
+                        'id' => $table->id,
+                        'table_number' => $table->table_number,
+                        'assistance_requested_at' => optional($table->assistance_requested_at)->toISOString(),
+                    ];
+                });
+        }
+
         return [
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user(),
             ],
             'global_settings' => array_merge($defaultSettings, $settings),
+            'assistance_requests' => $assistanceRequests,
         ];
     }
 }

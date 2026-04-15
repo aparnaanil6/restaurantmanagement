@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use App\Models\Order;
 use App\Models\MenuItem;
 use App\Models\Table;
+use App\Events\OrderStatusUpdated;
 
 class AdminController extends Controller
 {
@@ -100,6 +101,9 @@ class AdminController extends Controller
         }
 
         $order->update(['status' => $request->status]);
+
+        // Broadcast order status update to table and order channels
+        OrderStatusUpdated::dispatch($order);
 
         return back();
     }
@@ -225,5 +229,37 @@ class AdminController extends Controller
     public function help()
     {
         return Inertia::render('Admin/Help');
+    }
+
+    public function getNotifications()
+    {
+        $assistance = Table::where('assistance_status', 'requested')
+            ->orderByDesc('assistance_requested_at')
+            ->get(['id', 'table_number', 'assistance_requested_at'])
+            ->map(fn($t) => [
+                'type' => 'assistance',
+                'id' => $t->id,
+                'table_number' => $t->table_number,
+                'time' => optional($t->assistance_requested_at)->toISOString(),
+                'title' => 'Assistance needed at Table ' . $t->table_number,
+            ]);
+
+        $orders = Order::where('status', 'received')
+            ->where('created_at', '>=', now()->subHours(24))
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get(['id', 'table_id', 'created_at'])
+            ->map(fn($o) => [
+                'type' => 'order',
+                'id' => $o->id,
+                'table_number' => $o->table->table_number ?? '?',
+                'time' => $o->created_at->toISOString(),
+                'title' => 'New Order #' . str_pad($o->id, 4, '0', STR_PAD_LEFT),
+            ]);
+
+        return response()->json([
+            'assistance' => $assistance,
+            'orders' => $orders
+        ]);
     }
 }

@@ -1,5 +1,5 @@
-﻿import React, { useState, useEffect } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useState, useEffect } from 'react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 // localStorage cart helpers
 const CART_KEY = 'toddy_cart';
@@ -19,11 +19,17 @@ function saveCart(cart: any[]) {
 }
 
 export default function DigitalMenu({ categories }) {
+    const pageProps = usePage().props as any;
+    const initialAssistanceStatus = pageProps.assistance_status || 'none';
+
     const [selectedCategory, setSelectedCategory] = useState(categories[0]?.id || null);
     const [quantities, setQuantities] = useState<Record<number, number>>({});
     const [cartCount, setCartCount] = useState(0);
     const [tableNumber, setTableNumber] = useState('T01');
     const [addedItemId, setAddedItemId] = useState<number | null>(null);
+    const [assistanceStatus, setAssistanceStatus] = useState(initialAssistanceStatus);
+    const [isRequestingAssistance, setIsRequestingAssistance] = useState(false);
+    const [showAssistanceModal, setShowAssistanceModal] = useState(false);
 
     useEffect(() => {
         setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0));
@@ -48,6 +54,63 @@ export default function DigitalMenu({ categories }) {
 
         return () => window.removeEventListener('cart-updated', onCartUpdate);
     }, []);
+
+    // Dedicated polling for assistance confirmation
+    useEffect(() => {
+        if (assistanceStatus === 'none') return;
+
+        const pollAssistance = async () => {
+            try {
+                const response = await fetch(`/table/${tableNumber}/assistance/status`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.assistance_status === 'none' && assistanceStatus !== 'none') {
+                        setAssistanceStatus('none');
+                    }
+                }
+            } catch {
+                // ignore
+            }
+        };
+
+        const interval = setInterval(pollAssistance, 4000); // Poll every 4 seconds
+        return () => clearInterval(interval);
+    }, [assistanceStatus, tableNumber]);
+
+    const requestAssistance = async () => {
+        if (assistanceStatus !== 'none') {
+            return;
+        }
+
+        setIsRequestingAssistance(true);
+
+        try {
+            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const response = await fetch(`/table/${tableNumber}/assistance`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': token,
+                },
+                body: JSON.stringify({}),
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setAssistanceStatus(data.assistance_status || 'requested');
+                setShowAssistanceModal(true);
+            }
+        } catch {
+            // ignore request errors
+        } finally {
+            setIsRequestingAssistance(false);
+        }
+    };
+
+    const handleCloseAssistanceModal = async () => {
+        setShowAssistanceModal(false);
+        // Don't reset status - keep it as 'requested' until admin confirms
+    };
 
     const getQuantity = (itemId: number) => quantities[itemId] || 1;
 
@@ -115,6 +178,32 @@ export default function DigitalMenu({ categories }) {
                         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>The Seasonal Collection</h1>
                         <p className="text-on-surface-variant max-w-xl font-body leading-relaxed">Experience a curated selection of flavors, crafted with locally sourced ingredients.</p>
                     </header>
+
+                    <div className="mb-8 grid gap-4 md:grid-cols-[1fr_auto] items-center">
+                        <div className="rounded-3xl bg-surface-container p-6 border border-stone-200 dark:border-stone-800 shadow-sm max-w-xl">
+                            <p className="font-bold text-on-surface">Need help at your table?</p>
+                            <p className="text-sm text-on-surface-variant mt-1 max-w-md">Request staff assistance and we will respond as soon as possible.</p>
+                        </div>
+                        <div className="flex flex-col gap-3 items-center justify-center">
+                            <button
+                                onClick={requestAssistance}
+                                disabled={assistanceStatus !== 'none' || isRequestingAssistance}
+                                className={`rounded-full px-8 py-3 font-headline font-bold text-sm transition-all duration-200 ${
+                                    assistanceStatus === 'none'
+                                        ? 'bg-primary-fixed text-on-primary-fixed hover:bg-primary'
+                                        : assistanceStatus === 'requested'
+                                            ? 'bg-surface-container-high text-on-surface-variant cursor-not-allowed'
+                                            : 'bg-surface-container-high text-on-surface-variant cursor-not-allowed'
+                                }`}
+                            >
+                                {assistanceStatus === 'none'
+                                    ? 'Request Staff Assistance'
+                                    : assistanceStatus === 'requested'
+                                        ? 'Pending approval...'
+                                        : 'Staff will address you soon'}
+                            </button>
+                        </div>
+                    </div>
 
                     {/* Category Tabs */}
                     {categories.length > 0 ? (
@@ -191,6 +280,27 @@ export default function DigitalMenu({ categories }) {
                     )}
                 </main>
 
+                {showAssistanceModal && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm">
+                        <div className="bg-white dark:bg-stone-900 rounded-3xl p-8 max-w-md w-full shadow-2xl relative overflow-hidden border border-stone-200 dark:border-stone-800">
+                            <div className="absolute top-0 left-0 w-full h-2 bg-primary"></div>
+                            <div className="flex flex-col items-center text-center">
+                                <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
+                                    <span className="material-symbols-outlined text-3xl">support_agent</span>
+                                </div>
+                                <h3 className="text-2xl font-extrabold text-stone-900 dark:text-stone-100 mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Staff will address you soon</h3>
+                                <p className="text-stone-500 dark:text-stone-400 mb-8">Your assistance request has been sent for table {tableNumber}. A team member is on the way.</p>
+
+                                <button
+                                    onClick={handleCloseAssistanceModal}
+                                    className="py-3 px-6 rounded-xl font-bold bg-primary text-white hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+                                >
+                                    OK
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
                 {/* Floating View Cart Summary */}
                 {cartCount > 0 && (
                     <div className="fixed bottom-0 md:bottom-6 left-0 w-full z-50 px-6 pb-24 md:pb-8 pointer-events-none">

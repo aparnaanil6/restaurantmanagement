@@ -116,6 +116,14 @@ class OrderController extends Controller
         ]);
     }
 
+    public function status(Order $order)
+    {
+        return response()->json([
+            'status' => $order->status,
+            'estimated_time' => $order->estimated_time,
+        ]);
+    }
+
     public function registerAndClaim(Request $request, Order $order)
     {
         $validated = $request->validate([

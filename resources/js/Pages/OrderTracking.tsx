@@ -1,9 +1,31 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
 
-export default function OrderTracking({ order }: any) {
+export default function OrderTracking({ order: initialOrder }: any) {
     const { auth } = usePage().props as any;
     const tableNumber = typeof window !== 'undefined' ? localStorage.getItem('table_number') || 'T01' : 'T01';
+    const [order, setOrder] = useState(initialOrder);
+
+    useEffect(() => {
+        const pollStatus = async () => {
+            try {
+                const response = await fetch(`/order/${initialOrder.id}/status`);
+                if (response.ok) {
+                    const data = await response.json();
+                    setOrder((prev: any) => ({
+                        ...prev,
+                        status: data.status,
+                        estimated_time: data.estimated_time || prev.estimated_time,
+                    }));
+                }
+            } catch (error) {
+                console.error('Polling error:', error);
+            }
+        };
+
+        const interval = setInterval(pollStatus, 5000); // Poll every 5 seconds
+        return () => clearInterval(interval);
+    }, [initialOrder.id]);
 
     // Helper to determine status progress
     const statuses = ['received', 'preparing', 'ready', 'served'];
@@ -15,11 +37,6 @@ export default function OrderTracking({ order }: any) {
             router.visit(route('home'));
             return;
         }
-        
-        const interval = setInterval(() => {
-            router.reload({ only: ['order'] });
-        }, 5000);
-        return () => clearInterval(interval);
     }, [order.status]);
 
     return (

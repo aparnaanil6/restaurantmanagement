@@ -23,6 +23,8 @@ class MenuController extends Controller
             'categories' => $categories,
             'table_number' => $tableNumber,
             'table_status' => $tableStatus,
+            'assistance_status' => $table->assistance_status,
+            'assistance_requested_at' => optional($table->assistance_requested_at)->toISOString(),
         ]);
     }
 
