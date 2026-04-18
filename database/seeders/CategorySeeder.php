@@ -14,10 +14,18 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['name' => 'Appetizers'],
-            ['name' => 'Main Course'],
-            ['name' => 'Desserts'],
-            ['name' => 'Beverages']
+            ['name' => 'Most Ordered'],
+            ['name' => 'Starters'],
+            ['name' => 'Mains - Chicken'],
+            ['name' => 'Mains - Beef'],
+            ['name' => 'Mains - Lamb'],
+            ['name' => 'Mains - Seafood'],
+            ['name' => 'Mains - Vegetable'],
+            ['name' => 'Sides'],
+            ['name' => 'Rice'],
+            ['name' => "Toddy's Special"],
+            ['name' => 'Water'],
+            ['name' => 'Soft Drinks']
         ];
 
         foreach ($categories as $category) {
