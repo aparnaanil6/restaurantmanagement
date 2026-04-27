@@ -102,33 +102,33 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
             {/* Left Column: Cart Content */}
             <div className="lg:col-span-8 space-y-12">
                 <section>
-                    <h2 className="font-headline text-4xl font-extrabold tracking-tight text-on-surface mb-8">Review Order</h2>
+                    <h2 className="font-headline text-2xl font-extrabold tracking-tight text-on-surface mb-6">Review Order</h2>
                     <div className="space-y-6">
                         {cartItems.map(item => (
-                            <div key={item.id} className="bg-surface-container-lowest p-6 rounded-xl flex gap-6 items-center group transition-all hover:bg-primary-container/10">
-                                <div className="w-24 h-24 rounded-lg overflow-hidden flex-shrink-0">
+                            <div key={item.id} className="bg-surface-container-lowest p-4 rounded-xl flex gap-4 items-center group transition-all hover:bg-primary-container/10">
+                                <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
                                     {item.image_path ? (
                                         <img src={item.image_path} alt={item.name} className="w-full h-full object-cover" />
                                     ) : (
                                         <div className="w-full h-full bg-surface-container flex items-center justify-center">
-                                            <span className="material-symbols-outlined text-on-surface-variant/30">restaurant</span>
+                                            <span className="material-symbols-outlined text-on-surface-variant/30 text-lg">restaurant</span>
                                         </div>
                                     )}
                                 </div>
                                 <div className="flex-grow">
                                     <div className="flex justify-between items-start">
-                                        <h3 className="font-headline text-xl font-bold">{item.name}</h3>
-                                        <span className="font-headline text-lg font-bold text-primary">${(item.price * item.quantity).toFixed(2)}</span>
+                                        <h3 className="font-headline text-lg font-bold">{item.name}</h3>
+                                        <span className="font-headline text-base font-bold text-primary">${(item.price * item.quantity).toFixed(2)}</span>
                                     </div>
-                                    <p className="text-on-surface-variant text-sm mt-1 mb-4">{item.description}</p>
-                                    <div className="flex items-center gap-4">
-                                        <div className="flex items-center bg-surface-container-low rounded-full px-3 py-1 gap-4">
-                                            <button type="button" onClick={() => updateQuantity(item.id, -1)} className="material-symbols-outlined text-sm hover:text-primary">remove</button>
-                                            <span className="font-bold text-sm">{item.quantity}</span>
-                                            <button type="button" onClick={() => updateQuantity(item.id, 1)} className="material-symbols-outlined text-sm hover:text-primary">add</button>
+                                    <p className="text-on-surface-variant text-xs mt-0.5 mb-3">{item.description}</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className="flex items-center bg-surface-container-low rounded-full px-2.5 py-0.5 gap-3">
+                                            <button type="button" onClick={() => updateQuantity(item.id, -1)} className="material-symbols-outlined text-xs hover:text-primary">remove</button>
+                                            <span className="font-bold text-xs">{item.quantity}</span>
+                                            <button type="button" onClick={() => updateQuantity(item.id, 1)} className="material-symbols-outlined text-xs hover:text-primary">add</button>
                                         </div>
-                                        <button type="button" onClick={() => removeItem(item.id)} className="flex items-center gap-1 text-error text-xs font-semibold uppercase tracking-wider hover:opacity-70">
-                                            <span className="material-symbols-outlined text-sm">delete</span>
+                                        <button type="button" onClick={() => removeItem(item.id)} className="flex items-center gap-1 text-error text-[10px] font-semibold uppercase tracking-wider hover:opacity-70">
+                                            <span className="material-symbols-outlined text-xs">delete</span>
                                             Remove
                                         </button>
                                     </div>
@@ -139,14 +139,14 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
                 </section>
 
                 {/* Table Info */}
-                <section className="space-y-6">
-                    <h2 className="font-headline text-2xl font-extrabold tracking-tight text-on-surface">Table Info</h2>
+                <section className="space-y-4">
+                    <h2 className="font-headline text-lg font-extrabold tracking-tight text-on-surface">Table Info</h2>
                     <div>
                         <label className="block text-sm font-bold text-on-surface mb-2">Table Number</label>
                         <input
                             value={data.table_number}
                             readOnly
-                            className="w-full bg-surface-container-low border-none rounded-xl p-4 opacity-70 cursor-not-allowed text-sm font-body text-on-surface"
+                            className="w-full bg-surface-container-low border-none rounded-xl p-3 opacity-70 cursor-not-allowed text-xs font-body text-on-surface"
                             required
                         />
                         {errors.table_number && <p className="text-xs text-error mt-1">{errors.table_number}</p>}
@@ -154,8 +154,8 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
                 </section>
 
                 {/* Contact & Payment */}
-                <section className="space-y-6">
-                    <h2 className="font-headline text-2xl font-extrabold tracking-tight text-on-surface">Details & Payment</h2>
+                <section className="space-y-4">
+                    <h2 className="font-headline text-lg font-extrabold tracking-tight text-on-surface">Details & Payment</h2>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -163,7 +163,7 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
                             <input 
                                 type="email" 
                                 required
-                                className="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-primary/20 text-sm font-body text-on-surface" 
+                                className="w-full bg-surface-container-low border-none rounded-xl p-3 focus:ring-2 focus:ring-primary/20 text-xs font-body text-on-surface" 
                                 placeholder="receipts@example.com"
                                 value={data.email}
                                 onChange={e => setData('email', e.target.value)}
@@ -174,7 +174,7 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
                             <label className="block text-sm font-bold text-on-surface mb-2">Phone Number (Optional)</label>
                             <input 
                                 type="text" 
-                                className="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-primary/20 text-sm font-body text-on-surface" 
+                                className="w-full bg-surface-container-low border-none rounded-xl p-3 focus:ring-2 focus:ring-primary/20 text-xs font-body text-on-surface" 
                                 placeholder="0412 345 678"
                                 value={data.phone}
                                 onChange={e => setData('phone', e.target.value)}
@@ -185,8 +185,8 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
 
                     <div className="space-y-3">
                         <label className="block text-sm font-bold text-on-surface">Payment Method</label>
-                        <div className="flex gap-4">
-                            <label className={`flex-1 flex items-center justify-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${data.payment_method === 'counter' ? 'border-primary bg-primary-container/10' : 'border-surface-container hover:bg-surface-container-low bg-surface-container-lowest'}`}>
+                        <div className="flex gap-3">
+                            <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition-all ${data.payment_method === 'counter' ? 'border-primary bg-primary-container/10' : 'border-surface-container hover:bg-surface-container-low bg-surface-container-lowest'}`}>
                                 <input 
                                     type="radio" 
                                     name="payment_method" 
@@ -197,10 +197,10 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
                                         setData('payment_method', 'counter');
                                     }}
                                 />
-                                <span className={`material-symbols-outlined ${data.payment_method === 'counter' ? 'text-primary' : 'text-on-surface-variant'}`}>point_of_sale</span>
-                                <span className="font-bold text-sm">Pay at Counter</span>
+                                <span className={`material-symbols-outlined text-base ${data.payment_method === 'counter' ? 'text-primary' : 'text-on-surface-variant'}`}>point_of_sale</span>
+                                <span className="font-bold text-xs">Pay at Counter</span>
                             </label>
-                            <label className={`flex-1 flex items-center justify-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${data.payment_method === 'card' ? 'border-primary bg-primary-container/10' : 'border-surface-container hover:bg-surface-container-low bg-surface-container-lowest'}`}>
+                            <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition-all ${data.payment_method === 'card' ? 'border-primary bg-primary-container/10' : 'border-surface-container hover:bg-surface-container-low bg-surface-container-lowest'}`}>
                                 <input 
                                     type="radio" 
                                     name="payment_method" 
@@ -211,8 +211,8 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
                                         setData('payment_method', 'card');
                                     }}
                                 />
-                                <span className={`material-symbols-outlined ${data.payment_method === 'card' ? 'text-primary' : 'text-on-surface-variant'}`}>credit_card</span>
-                                <span className="font-bold text-sm">Pay by Card</span>
+                                <span className={`material-symbols-outlined text-base ${data.payment_method === 'card' ? 'text-primary' : 'text-on-surface-variant'}`}>credit_card</span>
+                                <span className="font-bold text-xs">Pay by Card</span>
                             </label>
                         </div>
                         {errors.payment_method && <p className="text-xs text-error mt-1">{errors.payment_method}</p>}
@@ -263,7 +263,7 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
                         Special Instructions
                     </label>
                     <textarea 
-                        className="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-primary/20 min-h-[120px] font-body text-on-surface-variant" 
+                        className="w-full bg-surface-container-low border-none rounded-xl p-3 focus:ring-2 focus:ring-primary/20 min-h-[100px] text-xs font-body text-on-surface-variant" 
                         placeholder="Allergies, seating preferences, or specific preparation requests..."
                         value={data.special_notes}
                         onChange={e => setData('special_notes', e.target.value)}
@@ -273,7 +273,7 @@ function CheckoutForm({ cartItems, updateQuantity, removeItem, auth, global_sett
 
             {/* Right Column: Checkout Sidebar */}
             <div className="lg:col-span-4">
-                <div className="bg-surface-container-low rounded-3xl p-8 sticky top-28 space-y-8">
+                <div className="bg-surface-container-low rounded-3xl p-6 sticky top-28 space-y-6">
                     {/* Restaurant Info */}
                     <div className="space-y-4">
                         <h3 className="font-headline text-lg font-bold flex items-center gap-2">

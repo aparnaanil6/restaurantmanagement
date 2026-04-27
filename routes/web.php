@@ -58,7 +58,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/dashboard/orders/{order}/status', [AdminController::class, 'updateStatus'])->name('admin.orders.status');
     Route::get('/dashboard/menu', [AdminController::class, 'menuManagement'])->name('admin.menu');
     Route::post('/dashboard/menu', [MenuController::class, 'store'])->name('admin.menu.store');
-    Route::post('/dashboard/menu/{item}', [MenuController::class, 'update'])->name('admin.menu.update');
+    Route::patch('/dashboard/menu/{item}', [MenuController::class, 'update'])->name('admin.menu.update');
     Route::get('/dashboard/tables', [AdminController::class, 'tableManagement'])->name('admin.tables');
     Route::post('/dashboard/tables', [AdminController::class, 'createTable'])->name('admin.tables.store');
     Route::patch('/dashboard/tables/{table}/status', [AdminController::class, 'updateTableStatus'])->name('admin.tables.status');

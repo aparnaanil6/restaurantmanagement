@@ -7,6 +7,7 @@ export default function AdminLayout({ children }) {
     const user = pageProps.auth?.user;
     const assistanceRequests = pageProps.assistance_requests || [];
     const [notifications, setNotifications] = React.useState({ assistance: assistanceRequests, orders: [] });
+    const [lastSeenAssistanceIds, setLastSeenAssistanceIds] = React.useState<number[]>(assistanceRequests.map((r: any) => r.id));
     const [isLogoutModalOpen, setIsLogoutModalOpen] = React.useState(false);
     const [isNotificationOpen, setIsNotificationOpen] = React.useState(false);
     const [isAssistanceModalOpen, setIsAssistanceModalOpen] = React.useState(false);
@@ -35,17 +36,29 @@ export default function AdminLayout({ children }) {
                 return;
             }
             const data = await response.json();
+            
+            // Auto-trigger popup for new assistance requests
+            const currentIds = data.assistance.map((r: any) => r.id);
+            const newRequests = data.assistance.filter((r: any) => !lastSeenAssistanceIds.includes(r.id));
+            
+            if (newRequests.length > 0 && !isAssistanceModalOpen) {
+                // Show the most recent new request
+                setSelectedAssistanceRequest(newRequests[0]);
+                setIsAssistanceModalOpen(true);
+            }
+            
             setNotifications(data);
+            setLastSeenAssistanceIds(currentIds);
         } catch {
             // ignore
         }
     };
 
-    // Poll for new notifications every 10 seconds
+    // Poll for new notifications every 5 seconds for faster assistance response
     React.useEffect(() => {
-        const interval = setInterval(fetchNotifications, 10000);
+        const interval = setInterval(fetchNotifications, 5000);
         return () => clearInterval(interval);
-    }, []);
+    }, [lastSeenAssistanceIds, isAssistanceModalOpen]); // Dependencies ensure updated state is used
 
     const totalNotifications = notifications.assistance.length + notifications.orders.length;
 
@@ -65,9 +78,10 @@ export default function AdminLayout({ children }) {
                 setIsAssistanceModalOpen(false);
                 setSelectedAssistanceRequest(null);
                 // Remove the request from local state immediately
-                setAssistanceRequestsState((prev) =>
-                    prev.filter((r) => r.id !== requestId)
-                );
+                setNotifications(prev => ({
+                    ...prev,
+                    assistance: prev.assistance.filter((r: any) => r.id !== requestId)
+                }));
             },
             onError: () => {
                 setIsAssistanceProcessing(false);
@@ -78,10 +92,10 @@ export default function AdminLayout({ children }) {
     return (
         <div className="bg-surface text-on-surface font-body min-h-screen">
             {/* SideNavBar */}
-            <aside className="fixed left-0 top-0 h-full flex flex-col p-4 gap-2 w-64 border-r border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 z-50">
-                <div className="mb-8 px-4">
-                    <h1 className="text-lg font-extrabold text-stone-900 dark:text-stone-50 tracking-tighter" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Toddy & Co</h1>
-                    <p className="text-xs text-stone-500 font-medium uppercase tracking-widest">Staff Portal</p>
+            <aside className="fixed left-0 top-0 h-full flex flex-col p-3 gap-1 w-56 border-r border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 z-50">
+                <div className="mb-6 px-3">
+                    <h1 className="text-base font-extrabold text-stone-900 dark:text-stone-50 tracking-tighter" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Toddy & Co</h1>
+                    <p className="text-[10px] text-stone-500 font-medium uppercase tracking-widest">Staff Portal</p>
                 </div>
 
                 <nav className="flex flex-col gap-1">
@@ -90,26 +104,26 @@ export default function AdminLayout({ children }) {
                             key={item.name}
                             href={item.href}
                             prefetch
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:translate-x-1 duration-200 font-headline text-sm font-semibold ${item.active
+                            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all hover:translate-x-1 duration-200 font-headline text-[13px] font-semibold ${item.active
                                 ? 'bg-white dark:bg-stone-900 text-yellow-700 dark:text-yellow-400 shadow-sm'
                                 : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/50 dark:hover:bg-stone-800/50'
                                 }`}
                         >
-                            <span className="material-symbols-outlined">{item.icon}</span>
+                            <span className="material-symbols-outlined text-lg">{item.icon}</span>
                             <span>{item.name}</span>
                         </Link>
                     ))}
                 </nav>
 
                 <div className="mt-auto p-4">
-                    <Link href={route('home')} className="block text-center w-full bg-primary-fixed text-on-primary-fixed py-3 rounded-full font-bold text-sm shadow-sm active:scale-95 duration-150">
+                    <Link href={route('home')} className="block text-center w-full bg-primary-fixed text-on-primary-fixed py-2.5 rounded-full font-bold text-xs shadow-sm active:scale-95 duration-150">
                         View Home Page
                     </Link>
                 </div>
             </aside>
 
             {/* TopNavBar */}
-            <header className="fixed top-0 left-64 right-0 z-40 bg-white/85 dark:bg-stone-900/85 backdrop-blur-md shadow-sm dark:shadow-none border-b border-stone-100 dark:border-stone-800 flex justify-end items-center px-6 py-3">
+            <header className="fixed top-0 left-56 right-0 z-40 bg-white/85 dark:bg-stone-900/85 backdrop-blur-md shadow-sm dark:shadow-none border-b border-stone-100 dark:border-stone-800 flex justify-end items-center px-6 py-2.5">
                 <div className="flex items-center gap-6 relative">
                     <div className="flex items-center gap-4">
                         <button
@@ -204,7 +218,7 @@ export default function AdminLayout({ children }) {
             </header>
 
             {/* Main Content Area */}
-            <main className="ml-64 pt-20 p-8 min-h-screen">
+            <main className="ml-56 pt-16 p-6 min-h-screen">
                 {children}
             </main>
 

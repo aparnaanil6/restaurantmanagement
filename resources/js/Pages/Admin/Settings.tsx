@@ -98,35 +98,35 @@ export default function Settings() {
 
                 {/* General Settings Section */}
                 <section>
-                    <div className="mb-6">
-                        <h3 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>General Information</h3>
-                        <p className="text-on-surface-variant">Update your restaurant's identity and contact details.</p>
+                    <div className="mb-4">
+                        <h3 className="text-xl font-extrabold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>General Information</h3>
+                        <p className="text-on-surface-variant text-sm">Update your restaurant's identity and contact details.</p>
                     </div>
-                    <div className="bg-surface-container-lowest rounded-3xl p-8 space-y-8 shadow-sm">
+                    <div className="bg-surface-container-lowest rounded-2xl p-6 space-y-6 shadow-sm">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Restaurant Name</label>
-                                <input type="text" value={data.restaurant_name} onChange={e => setData('restaurant_name', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" required />
+                                <input type="text" value={data.restaurant_name} onChange={e => setData('restaurant_name', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all text-xs font-medium" required />
                                 {errors.restaurant_name && <p className="text-xs text-error">{errors.restaurant_name}</p>}
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Contact Email</label>
-                                <input type="email" value={data.contact_email} onChange={e => setData('contact_email', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" required />
+                                <input type="email" value={data.contact_email} onChange={e => setData('contact_email', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all text-xs font-medium" required />
                                 {errors.contact_email && <p className="text-xs text-error">{errors.contact_email}</p>}
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Phone Number</label>
-                                <input type="tel" value={data.phone_number} onChange={e => setData('phone_number', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
+                                <input type="tel" value={data.phone_number} onChange={e => setData('phone_number', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all text-xs font-medium" />
                                 {errors.phone_number && <p className="text-xs text-error">{errors.phone_number}</p>}
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Website</label>
-                                <input type="url" placeholder="https://..." value={data.website} onChange={e => setData('website', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" />
+                                <input type="url" placeholder="https://..." value={data.website} onChange={e => setData('website', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all text-xs font-medium" />
                                 {errors.website && <p className="text-xs text-error">{errors.website}</p>}
                             </div>
                             <div className="space-y-2 md:col-span-2">
                                 <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Restaurant Address</label>
-                                <input type="text" value={data.address} onChange={e => setData('address', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all" required />
+                                <input type="text" value={data.address} onChange={e => setData('address', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container transition-all text-xs font-medium" required />
                                 {errors.address && <p className="text-xs text-error">{errors.address}</p>}
                             </div>
                         </div>
@@ -135,14 +135,14 @@ export default function Settings() {
 
                 {/* Financials & Localization */}
                 <section>
-                    <div className="mb-4">
-                        <h3 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Financials &amp; Localization</h3>
-                        <p className="text-on-surface-variant">Manage currency, taxes, and regional settings.</p>
+                    <div className="mb-3">
+                        <h3 className="text-xl font-extrabold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Financials &amp; Localization</h3>
+                        <p className="text-on-surface-variant text-sm">Manage currency, taxes, and regional settings.</p>
                     </div>
-                    <div className="bg-surface-container-lowest rounded-3xl p-8 grid grid-cols-1 md:grid-cols-2 gap-8 shadow-sm">
+                    <div className="bg-surface-container-lowest rounded-2xl p-6 grid grid-cols-1 md:grid-cols-2 gap-6 shadow-sm">
                         <div className="space-y-2">
                             <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Base Currency</label>
-                            <select value={data.base_currency} onChange={e => setData('base_currency', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container appearance-none">
+                            <select value={data.base_currency} onChange={e => setData('base_currency', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container appearance-none text-xs font-medium">
                                 <option value="AUD">AUD - Australian Dollar ($)</option>
                                 <option value="USD">USD - US Dollar ($)</option>
                                 <option value="EUR">EUR - Euro (€)</option>
@@ -151,7 +151,7 @@ export default function Settings() {
                         </div>
                         <div className="space-y-2">
                             <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Timezone</label>
-                            <select value={data.timezone} onChange={e => setData('timezone', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container appearance-none">
+                            <select value={data.timezone} onChange={e => setData('timezone', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container appearance-none text-xs font-medium">
                                 <option value="Australia/Perth">Australia/Perth (AWST)</option>
                                 <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
                                 <option value="GMT+0">GMT+0 (London, Lisbon)</option>
@@ -161,7 +161,7 @@ export default function Settings() {
                         <div className="space-y-2">
                             <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tax Percentage (%)</label>
                             <div className="relative">
-                                <input type="number" step="0.01" value={data.tax_percentage} onChange={e => setData('tax_percentage', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container" required />
+                                <input type="number" step="0.01" value={data.tax_percentage} onChange={e => setData('tax_percentage', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container text-xs font-medium" required />
                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant font-medium">%</span>
                             </div>
                             {errors.tax_percentage && <p className="text-xs text-error">{errors.tax_percentage}</p>}
@@ -169,7 +169,7 @@ export default function Settings() {
                         <div className="space-y-2">
                             <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Service Fee (%)</label>
                             <div className="relative">
-                                <input type="number" step="0.01" value={data.service_fee_percentage} onChange={e => setData('service_fee_percentage', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container" required />
+                                <input type="number" step="0.01" value={data.service_fee_percentage} onChange={e => setData('service_fee_percentage', e.target.value)} className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 focus:ring-2 ring-primary-container text-xs font-medium" required />
                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant font-medium">%</span>
                             </div>
                             {errors.service_fee_percentage && <p className="text-xs text-error">{errors.service_fee_percentage}</p>}
@@ -179,14 +179,14 @@ export default function Settings() {
 
                 {/* Operating Hours */}
                 <section>
-                    <div className="mb-6">
-                        <h3 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Operating Hours</h3>
-                        <p className="text-on-surface-variant">Set your weekly schedule and holiday closures. Click on text to edit.</p>
+                    <div className="mb-4">
+                        <h3 className="text-xl font-extrabold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Operating Hours</h3>
+                        <p className="text-on-surface-variant text-sm">Set your weekly schedule and holiday closures. Click on text to edit.</p>
                     </div>
-                    <div className="bg-surface-container-low rounded-3xl p-2 shadow-sm">
+                    <div className="bg-surface-container-low rounded-2xl p-2 shadow-sm">
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
                             {data.operating_hours.map((item: any, index: number) => (
-                                <div key={index} className="bg-surface-container-lowest p-6 rounded-2xl flex flex-col gap-4 relative group transition-all hover:shadow-md">
+                                <div key={index} className="bg-surface-container-lowest p-5 rounded-2xl flex flex-col gap-3 relative group transition-all hover:shadow-md">
                                     <button type="button" onClick={() => removeOperatingHour(index)} className="absolute top-2 right-2 text-error opacity-0 group-hover:opacity-100 transition-opacity">
                                         <span className="material-symbols-outlined text-sm">close</span>
                                     </button>
@@ -194,7 +194,7 @@ export default function Settings() {
                                         <select
                                             value={item.days}
                                             onChange={(e) => updateOperatingHour(index, 'days', e.target.value)}
-                                            className="font-bold bg-surface-container-low border-none py-1.5 pl-3 pr-8 rounded-lg outline-none cursor-pointer focus:ring-2 focus:ring-primary text-on-surface text-sm flex-1 mr-4 shadow-sm"
+                                            className="font-bold bg-surface-container-low border-none py-1.5 pl-3 pr-8 rounded-lg outline-none cursor-pointer focus:ring-2 focus:ring-primary text-on-surface text-xs flex-1 mr-4 shadow-sm"
                                         >
                                             {AVAILABLE_DAYS.map(day => (
                                                 <option key={day} value={day}>{day}</option>

@@ -190,21 +190,24 @@ export default function Welcome() {
             )}
             {largeText && (
                 <style>{`
-                    /* Scale only readable text — NOT layout containers or icons */
+                    /* Target only specific legible content — skip UI controls, switches, and footers */
                     body.toddy-large-text h1 { font-size: clamp(3rem, 12vw, 6.5rem) !important; line-height: 1.1 !important; }
                     body.toddy-large-text h2 { font-size: clamp(1.6rem, 5vw, 3rem) !important; }
-                    body.toddy-large-text h3, body.toddy-large-text h4 { font-size: 1.2em !important; }
-                    body.toddy-large-text p, body.toddy-large-text label {
-                        font-size: clamp(0.95rem, 2.5vw, 1.1rem) !important;
-                        line-height: 1.65 !important;
+                    body.toddy-large-text .tagline { font-size: 1rem !important; }
+                    body.toddy-large-text .welcome-p {
+                         font-size: clamp(1rem, 2.5vw, 1.25rem) !important;
+                         line-height: 1.6 !important;
                     }
-                    body.toddy-large-text span:not(.material-symbols-outlined) {
-                        font-size: inherit;
+                    
+                    /* Force UI elements and switches to remain standard */
+                    body.toddy-large-text .switch-label, 
+                    body.toddy-large-text .a11y-dropdown, 
+                    body.toddy-large-text [role="switch"],
+                    body.toddy-large-text [role="switch"] span {
+                        font-size: 0.875rem !important;
+                        line-height: normal !important;
                     }
-                    /* Prevent overflow on small screens */
-                    body.toddy-large-text main {
-                        overflow-y: auto;
-                    }
+
                     body.toddy-large-text .inline-flex {
                         flex-wrap: wrap;
                         justify-content: center;
@@ -213,6 +216,10 @@ export default function Welcome() {
                         padding-top: 0.5rem !important;
                         padding-bottom: 0.5rem !important;
                     }
+                    /* Ensure controls don't scale too much */
+                    body.toddy-large-text .switch-label button { transform: scale(0.9); transform-origin: right center; }
+                    body.toddy-large-text .a11y-dropdown * { font-size: 0.875rem !important; line-height: 1.25rem !important; }
+                    body.toddy-large-text .a11y-dropdown .material-symbols-outlined { font-size: 1rem !important; }
                 `}</style>
             )}
 
@@ -229,7 +236,7 @@ export default function Welcome() {
                 <div className="relative z-10 w-full max-w-xl px-6 flex flex-col items-center text-center">
                     <div className="mb-12 animate-fade-in">
                         <div className="flex flex-col items-center gap-2">
-                            <span className="text-primary-fixed uppercase tracking-[0.3em] text-xs font-bold">{t.tagline}</span>
+                            <span className="text-primary-fixed uppercase tracking-[0.3em] text-xs font-bold tagline">{t.tagline}</span>
                             <h2 className="text-4xl md:text-5xl font-black text-surface-container-lowest tracking-tighter" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                                 {t.brand}
                             </h2>
@@ -277,11 +284,11 @@ export default function Welcome() {
                             </Link>
                         )}
                         {tableNumber && tableStatus !== 'available' ? (
-                            <p className="text-error text-sm font-medium">{t.tableUnavail}</p>
+                            <p className="text-error text-sm font-medium welcome-p">{t.tableUnavail}</p>
                         ) : tableNumber ? (
-                            <p className="text-surface-container-lowest/60 text-sm font-medium">{t.browseMenu}</p>
+                            <p className="text-surface-container-lowest/60 text-sm font-medium welcome-p">{t.browseMenu}</p>
                         ) : (
-                            <p className="text-surface-container-lowest/60 text-sm font-medium">{t.scanQr}</p>
+                            <p className="text-surface-container-lowest/60 text-sm font-medium welcome-p">{t.scanQr}</p>
                         )}
                     </div>
                 </div>
@@ -326,36 +333,36 @@ export default function Welcome() {
                                 {t.accessibility}
                             </button>
                             {showA11yMenu && (
-                                <div className="absolute bottom-9 left-0 bg-surface-container-lowest/95 backdrop-blur-xl border border-outline-variant/20 rounded-2xl shadow-2xl p-4 min-w-[220px] z-50 space-y-4">
+                                <div className="absolute bottom-11 left-0 md:left-auto md:right-0 bg-surface-container-lowest/95 backdrop-blur-xl border border-outline-variant/20 rounded-2xl shadow-2xl p-4 min-w-[240px] z-50 space-y-4 a11y-dropdown">
                                     {/* High contrast */}
-                                    <label className="flex items-center justify-between gap-4 cursor-pointer group">
-                                        <div className="flex items-center gap-2 text-sm font-semibold text-on-surface">
-                                            <span className="material-symbols-outlined text-base text-on-surface-variant group-hover:text-primary transition-colors">contrast</span>
-                                            High Contrast
+                                    <label className="flex items-center justify-between gap-3 cursor-pointer group switch-label w-full overflow-hidden">
+                                        <div className="flex items-center gap-2 text-sm font-semibold text-on-surface a11y-label-text truncate mr-2">
+                                            <span className="material-symbols-outlined text-base text-on-surface-variant group-hover:text-primary transition-colors flex-shrink-0">contrast</span>
+                                            <span className="truncate">High Contrast</span>
                                         </div>
                                         <button
                                             type="button"
                                             role="switch"
                                             aria-checked={highContrast}
                                             onClick={() => setHighContrast(v => !v)}
-                                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${highContrast ? 'bg-primary' : 'bg-surface-container-high'}`}
+                                            className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${highContrast ? 'bg-primary' : 'bg-surface-container-high'}`}
                                         >
                                             <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${highContrast ? 'translate-x-6' : 'translate-x-1'}`} />
                                         </button>
                                     </label>
 
                                     {/* Large text */}
-                                    <label className="flex items-center justify-between gap-4 cursor-pointer group">
-                                        <div className="flex items-center gap-2 text-sm font-semibold text-on-surface">
-                                            <span className="material-symbols-outlined text-base text-on-surface-variant group-hover:text-primary transition-colors">text_increase</span>
-                                            Large Text
+                                    <label className="flex items-center justify-between gap-3 cursor-pointer group switch-label w-full overflow-hidden">
+                                        <div className="flex items-center gap-2 text-sm font-semibold text-on-surface a11y-label-text truncate mr-2">
+                                            <span className="material-symbols-outlined text-base text-on-surface-variant group-hover:text-primary transition-colors flex-shrink-0">text_increase</span>
+                                            <span className="truncate">Large Text</span>
                                         </div>
                                         <button
                                             type="button"
                                             role="switch"
                                             aria-checked={largeText}
                                             onClick={() => setLargeText(v => !v)}
-                                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${largeText ? 'bg-primary' : 'bg-surface-container-high'}`}
+                                            className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${largeText ? 'bg-primary' : 'bg-surface-container-high'}`}
                                         >
                                             <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${largeText ? 'translate-x-6' : 'translate-x-1'}`} />
                                         </button>

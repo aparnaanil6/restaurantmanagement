@@ -21,9 +21,8 @@ class AdminController extends Controller
         $active_orders = Order::whereIn('status', ['received', 'preparing', 'ready'])->count();
 
         // Hourly chart — 12 x 2-hour slots over 24h, returned as 0-100 percentages
-        $tz = config('app.timezone', 'UTC');
         $hourlyRaw = \DB::table('orders')
-            ->selectRaw("HOUR(CONVERT_TZ(created_at, 'UTC', ?)) as hr, COUNT(*) as cnt", [$tz])
+            ->selectRaw('HOUR(created_at) as hr, COUNT(*) as cnt')
             ->where('created_at', '>=', \Carbon\Carbon::now()->subHours(24))
             ->groupBy('hr')
             ->pluck('cnt', 'hr')
@@ -39,6 +38,7 @@ class AdminController extends Controller
         $max = max(array_merge($slots, [1]));
         $chart_data   = array_map(fn($v) => (int) round($v / $max * 100), $slots);
         $chart_labels = $labels;
+        $chart_counts = $slots;
 
         // Trending dishes — top 5 by total quantity sold
         $trending_dishes = \DB::table('order_items')
@@ -74,19 +74,39 @@ class AdminController extends Controller
             ],
             'chart_data'      => $chart_data,
             'chart_labels'    => $chart_labels,
+            'chart_counts'    => $chart_counts,
             'trending_dishes' => $trending_dishes,
             'live_orders'     => $live_orders,
         ]);
     }
 
-    public function liveOrders()
+    public function liveOrders(Request $request)
     {
-        $orders = Order::with(['table', 'orderItems.menuItem'])
+        $liveOrders = Order::with(['table', 'orderItems.menuItem'])
             ->whereIn('status', ['received', 'preparing', 'ready'])
             ->latest()
             ->get();
 
-        return Inertia::render('Admin/LiveOrders', ['orders' => $orders]);
+        $query = Order::with(['table', 'orderItems.menuItem'])
+            ->where('status', 'served');
+
+        if ($request->has('search')) {
+            $searchTerm = $request->search;
+            // Search by order ID (e.g. #CC-8001 or just 1)
+            if (preg_match('/#CC-8(\d+)/i', $searchTerm, $matches)) {
+                $query->where('id', (int)$matches[1]);
+            } else {
+                $query->where('id', 'like', "%{$searchTerm}%");
+            }
+        }
+
+        $pastOrders = $query->latest()->paginate(10)->withQueryString();
+
+        return Inertia::render('Admin/LiveOrders', [
+            'orders' => $liveOrders,
+            'pastOrders' => $pastOrders,
+            'filters' => $request->only(['search'])
+        ]);
     }
 
     public function updateStatus(Request $request, Order $order)
@@ -102,13 +122,17 @@ class AdminController extends Controller
 
         $order->update(['status' => $request->status]);
 
+        if ($request->status === 'served' && $order->table) {
+            $order->table->update(['status' => 'available']);
+        }
+
         // Broadcast order status update to table and order channels
         OrderStatusUpdated::dispatch($order);
 
         return back();
     }
 
-    public function menuManagement()
+    public function menuManagement(Request $request)
     {
         $totalCount = MenuItem::count();
         $activeCount = MenuItem::where('availability', true)->count();
@@ -117,9 +141,17 @@ class AdminController extends Controller
 
         $query = MenuItem::with('category')->latest();
 
-        if (request()->has('category')) {
-            $query->whereHas('category', function ($q) {
-                $q->where('name', request('category'));
+        if ($request->has('category')) {
+            $query->whereHas('category', function ($q) use ($request) {
+                $q->where('name', $request->category);
+            });
+        }
+
+        if ($request->has('search')) {
+            $searchTerm = $request->search;
+            $query->where(function($q) use ($searchTerm) {
+                $q->where('name', 'like', '%' . $searchTerm . '%')
+                  ->orWhere('description', 'like', '%' . $searchTerm . '%');
             });
         }
 

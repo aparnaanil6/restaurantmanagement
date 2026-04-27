@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
-    public function index($tableNumber)
+    public function index(Request $request, $tableNumber)
     {
         $tableNumber = strtoupper($tableNumber);
         $table = \App\Models\Table::where('table_number', $tableNumber)->first();
@@ -17,7 +17,23 @@ class MenuController extends Controller
 
         $tableStatus = $table->status;
 
-        $categories = \App\Models\Category::with('menuItems')->get();
+        $categories = \App\Models\Category::with(['menuItems' => function($query) use ($request) {
+            $query->where('availability', true);
+            if ($request->has('search')) {
+                $searchTerm = $request->search;
+                $query->where(function($q) use ($searchTerm) {
+                    $q->where('name', 'like', '%' . $searchTerm . '%')
+                      ->orWhere('description', 'like', '%' . $searchTerm . '%');
+                });
+            }
+        }])->get();
+
+        // Optional: Filter out empty categories if searching
+        if ($request->has('search')) {
+            $categories = $categories->filter(function($category) {
+                return $category->menuItems->count() > 0;
+            })->values();
+        }
 
         return \Inertia\Inertia::render('DigitalMenu', [
             'categories' => $categories,
@@ -25,6 +41,7 @@ class MenuController extends Controller
             'table_status' => $tableStatus,
             'assistance_status' => $table->assistance_status,
             'assistance_requested_at' => optional($table->assistance_requested_at)->toISOString(),
+            'filters' => $request->only(['search'])
         ]);
     }
 
