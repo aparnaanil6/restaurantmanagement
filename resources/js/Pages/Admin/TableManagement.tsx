@@ -97,7 +97,7 @@ export default function TableManagement({ tables = [], stats = {} }: any) {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
                     <div className="p-4 bg-surface-container-lowest rounded-2xl flex flex-col gap-1 shadow-sm">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Total Capacity</span>
                         <span className="text-xl font-extrabold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{totalCapacity} Guests</span>
@@ -110,10 +110,10 @@ export default function TableManagement({ tables = [], stats = {} }: any) {
                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#595300]">In Service</span>
                         <span className="text-xl font-extrabold text-[#635d00]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{occupied} Tables</span>
                     </div>
-                    <div className="p-4 bg-error-container/10 rounded-2xl flex flex-col gap-1 border border-error/5 shadow-sm">
+                    {/* <div className="p-4 bg-error-container/10 rounded-2xl flex flex-col gap-1 border border-error/5 shadow-sm">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-error">Cleaning Required</span>
                         <span className="text-xl font-extrabold text-error" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{cleaning} Tables</span>
-                    </div>
+                    </div> */}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
