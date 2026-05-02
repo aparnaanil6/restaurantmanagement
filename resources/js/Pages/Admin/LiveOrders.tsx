@@ -18,6 +18,7 @@ interface Order {
     payment_method?: string;
     table?: { table_number: string };
     order_items?: OrderItem[];
+    special_notes?: string;
 }
 
 interface PaginatedOrders {
@@ -347,6 +348,15 @@ export default function LiveOrders({ orders, pastOrders, filters }: {
                                     </div>
                                 ))}
                             </div>
+
+                            {selectedOrder.special_notes && (
+                                <div className="mt-6 pt-6 border-t border-surface-container">
+                                    <p className="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Special Notes</p>
+                                    <div className="bg-surface-container-low p-3 rounded-xl">
+                                        <p className="text-sm text-on-surface leading-relaxed">{selectedOrder.special_notes}</p>
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="mt-8 pt-6 border-t border-surface-container">
                                 <div className="flex justify-between items-center mb-2">
